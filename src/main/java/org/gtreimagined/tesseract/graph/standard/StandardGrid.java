@@ -142,12 +142,14 @@ public abstract class StandardGrid<TSelf extends StandardGrid<TSelf, TElement, T
 
         TNetwork network = element.getNetwork();
 
-        if (network == null) return;
-        network.removeElement(element);
+
+        if (network != null) {
+            network.removeElement(element);
+        }
         element.setNetwork(null);
 
         // the network doesn't have any elements left, there aren't any adjacent neighbours to fix
-        if (network.getElements()
+        if (network != null && network.getElements()
                 .isEmpty()) {
             network.onNetworkRemoved();
             networks.remove(network);
@@ -195,8 +197,10 @@ public abstract class StandardGrid<TSelf extends StandardGrid<TSelf, TElement, T
 
         for (HashSet<TElement> nn : neighbouringClumps) {
             if (nn != biggestClump) {
-                for (TElement e : nn) {
-                    network.removeElement(e);
+                if (network != null) {
+                    for (TElement e : nn) {
+                        network.removeElement(e);
+                    }
                 }
 
                 TNetwork newNetwork = createNetwork();
@@ -256,11 +260,9 @@ public abstract class StandardGrid<TSelf extends StandardGrid<TSelf, TElement, T
 
         while (!queue.isEmpty()) {
             TElement current = queue.removeFirst();
-            if (current.getNetwork() == null) continue;
-
             if(!discovered.add(current)) continue;
 
-            if (networks != null) networks.add(current.getNetwork());
+            if (networks != null && current.getNetwork() != null) networks.add(current.getNetwork());
 
             if (current == start || (recurseIntoNetworked || current.getNetwork() == null)) {
                 queue.addAll(edges.get(current));
